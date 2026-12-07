@@ -1,6 +1,16 @@
 (() => {
   'use strict';
 
+  const TASKS_STORAGE_KEY = 'bolivar_focus_hub_tasks_v1';
+
+  const SUBJECT_CONFIG = {
+    Math: { label: 'Math', badgeClass: 'task-badge--math' },
+    Science: { label: 'Science', badgeClass: 'task-badge--science' },
+    English: { label: 'English', badgeClass: 'task-badge--english' },
+    History: { label: 'History', badgeClass: 'task-badge--history' },
+    AI: { label: 'AI', badgeClass: 'task-badge--ai' }
+  };
+
   const TIMER_MODES = {
     focus: { label: 'Enfoque Profundo', durationSeconds: 25 * 60 },
     'short-break': { label: 'Descanso Corto', durationSeconds: 5 * 60 },
@@ -250,9 +260,190 @@
         }
       },
       tasks: {
-        init(container) {
+        state: {
+          tasks: []
+        },
+        ui: {},
+
+        init(container, hub) {
           if (!container) return;
+          this.hub = hub;
+          this.cacheElements(container);
+          this.loadTasks();
+          this.bindEvents();
+          this.render();
           container.dataset.initialized = 'true';
+        },
+
+        cacheElements(container) {
+          this.ui = {
+            form: container.querySelector('#tasks-form'),
+            input: container.querySelector('#task-input'),
+            subject: container.querySelector('#task-subject'),
+            list: container.querySelector('#tasks-list'),
+            empty: container.querySelector('#tasks-empty'),
+            summary: container.querySelector('#tasks-summary')
+          };
+        },
+
+        bindEvents() {
+          if (this.ui.form) {
+            this.ui.form.addEventListener('submit', (event) => {
+              event.preventDefault();
+              this.handleAdd();
+            });
+          }
+
+          if (this.ui.list) {
+            this.ui.list.addEventListener('change', (event) => {
+              const checkbox = event.target.closest('[data-task-toggle]');
+              if (!checkbox) return;
+              this.toggleTask(checkbox.dataset.taskToggle);
+            });
+
+            this.ui.list.addEventListener('click', (event) => {
+              const deleteBtn = event.target.closest('[data-task-delete]');
+              if (!deleteBtn) return;
+              this.deleteTask(deleteBtn.dataset.taskDelete);
+            });
+          }
+        },
+
+        loadTasks() {
+          try {
+            const raw = window.localStorage.getItem(TASKS_STORAGE_KEY);
+            if (!raw) {
+              this.state.tasks = [];
+              return;
+            }
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) {
+              this.state.tasks = [];
+              return;
+            }
+            this.state.tasks = parsed
+              .filter((item) => item && typeof item.text === 'string' && item.text.trim())
+              .map((item) => ({
+                id: String(item.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+                text: item.text.trim(),
+                subject: SUBJECT_CONFIG[item.subject] ? item.subject : 'Math',
+                completed: Boolean(item.completed)
+              }));
+          } catch (err) {
+            this.state.tasks = [];
+          }
+        },
+
+        saveTasks() {
+          try {
+            window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(this.state.tasks));
+          } catch (err) {
+            // Falla silenciosa si localStorage no está disponible
+          }
+        },
+
+        handleAdd() {
+          if (!this.ui.input) return;
+          const text = this.ui.input.value.trim();
+          if (!text) return;
+
+          const subjectValue = this.ui.subject ? this.ui.subject.value : 'Math';
+          const subject = SUBJECT_CONFIG[subjectValue] ? subjectValue : 'Math';
+
+          this.state.tasks.unshift({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            text,
+            subject,
+            completed: false
+          });
+
+          this.ui.input.value = '';
+          this.saveTasks();
+          this.render();
+          this.hub?.setStatus(`Tarea agregada (${subject})`);
+        },
+
+        toggleTask(taskId) {
+          const target = this.state.tasks.find((task) => task.id === taskId);
+          if (!target) return;
+
+          target.completed = !target.completed;
+          this.saveTasks();
+          this.render();
+          this.hub?.setStatus(target.completed ? 'Tarea completada' : 'Tarea marcada como pendiente');
+        },
+
+        deleteTask(taskId) {
+          const prevLength = this.state.tasks.length;
+          this.state.tasks = this.state.tasks.filter((task) => task.id !== taskId);
+          if (this.state.tasks.length === prevLength) return;
+
+          this.saveTasks();
+          this.render();
+          this.hub?.setStatus('Tarea eliminada');
+        },
+
+        createTaskElement(task) {
+          const li = document.createElement('li');
+          li.className = task.completed ? 'task-item is-completed' : 'task-item';
+
+          const label = document.createElement('label');
+          label.className = 'task-item__label';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'task-item__checkbox';
+          checkbox.checked = task.completed;
+          checkbox.dataset.taskToggle = task.id;
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'task-item__text';
+          textSpan.textContent = task.text;
+
+          label.appendChild(checkbox);
+          label.appendChild(textSpan);
+
+          const meta = document.createElement('div');
+          meta.className = 'task-item__meta';
+
+          const subjectMeta = SUBJECT_CONFIG[task.subject] || SUBJECT_CONFIG.Math;
+          const badge = document.createElement('span');
+          badge.className = `task-badge ${subjectMeta.badgeClass}`;
+          badge.textContent = subjectMeta.label;
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'task-item__delete';
+          deleteBtn.dataset.taskDelete = task.id;
+          deleteBtn.setAttribute('aria-label', `Eliminar tarea: ${task.text}`);
+          deleteBtn.textContent = '×';
+
+          meta.appendChild(badge);
+          meta.appendChild(deleteBtn);
+
+          li.appendChild(label);
+          li.appendChild(meta);
+          return li;
+        },
+
+        render() {
+          const pendingCount = this.state.tasks.filter((task) => !task.completed).length;
+          const completedCount = this.state.tasks.length - pendingCount;
+
+          if (this.ui.summary) {
+            this.ui.summary.textContent = `${pendingCount} pendientes · ${completedCount} completadas`;
+          }
+
+          if (this.ui.empty) {
+            this.ui.empty.classList.toggle('is-hidden', this.state.tasks.length > 0);
+          }
+
+          if (this.ui.list) {
+            this.ui.list.innerHTML = '';
+            this.state.tasks.forEach((task) => {
+              this.ui.list.appendChild(this.createTaskElement(task));
+            });
+          }
         }
       },
       notes: {

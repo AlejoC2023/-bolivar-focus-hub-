@@ -63,8 +63,35 @@
       </section>
 
       <section class="hub-card" id="study-tasks-section" data-module="tasks" aria-labelledby="tasks-title">
-        <h2 id="tasks-title">Study Tasks</h2>
-        <p class="hub-card__placeholder">Módulo base de lista de tareas de estudio (V1).</p>
+        <div class="tasks-header">
+          <h2 id="tasks-title">Lista de Tareas Académicas</h2>
+          <span class="tasks-summary" id="tasks-summary">0 pendientes</span>
+        </div>
+
+        <form class="tasks-form" id="tasks-form">
+          <input
+            type="text"
+            class="tasks-input"
+            id="task-input"
+            placeholder="Escribe una nueva tarea..."
+            aria-label="Descripción de la tarea"
+            maxlength="140"
+            required
+          >
+          <div class="tasks-form__row">
+            <select class="tasks-select" id="task-subject" aria-label="Materia">
+              <option value="Math">Math</option>
+              <option value="Science">Science</option>
+              <option value="English">English</option>
+              <option value="History">History</option>
+              <option value="AI">AI</option>
+            </select>
+            <button type="submit" class="tasks-add-btn" id="task-add-btn">Agregar</button>
+          </div>
+        </form>
+
+        <p class="tasks-empty" id="tasks-empty">No hay tareas registradas todavía.</p>
+        <ul class="tasks-list" id="tasks-list" aria-live="polite"></ul>
       </section>
 
       <section class="hub-card" id="study-notes-section" data-module="notes" aria-labelledby="notes-title">

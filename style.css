@@ -241,9 +241,190 @@ body {
 }
 
 .timer-mode-btn:focus-visible,
-.timer-btn:focus-visible {
+.timer-btn:focus-visible,
+.tasks-input:focus-visible,
+.tasks-select:focus-visible,
+.tasks-add-btn:focus-visible,
+.task-item__delete:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Academic Tasks Module */
+.tasks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tasks-header h2 {
+  margin-bottom: 0;
+}
+
+.tasks-summary {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.tasks-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: var(--space-md);
+}
+
+.tasks-form__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tasks-input,
+.tasks-select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.tasks-select {
+  flex: 1 1 auto;
+}
+
+.tasks-add-btn {
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.tasks-add-btn:hover {
+  opacity: 0.92;
+}
+
+.tasks-empty {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.tasks-empty.is-hidden {
+  display: none;
+}
+
+.tasks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface-muted);
+}
+
+.task-item__label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.task-item__checkbox {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-item__text {
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
+.task-item.is-completed .task-item__text {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.task-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.task-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.task-badge--math {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.task-badge--science {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.task-badge--english {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.task-badge--history {
+  background-color: #fce7f3;
+  color: #9d174d;
+}
+
+.task-badge--ai {
+  background-color: #ede9fe;
+  color: #5b21b6;
+}
+
+.task-item__delete {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.2rem 0.35rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.task-item__delete:hover {
+  color: #b91c1c;
+  background-color: #fee2e2;
 }
 
 .hub-footer {
