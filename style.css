@@ -6,6 +6,8 @@
   --color-text: #1f2937;
   --color-text-muted: #6b7280;
   --color-border: #e5e7eb;
+  --color-surface-muted: #f8fafc;
+  --color-success: #15803d;
 
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --radius-md: 12px;
@@ -93,6 +95,155 @@ body {
 .hub-card__placeholder {
   color: var(--color-text-muted);
   margin-bottom: 0;
+}
+
+/* Focus Timer Module */
+.timer-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: var(--space-md);
+}
+
+.timer-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.timer-mode-btn__time {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.timer-mode-btn:hover {
+  border-color: var(--color-primary);
+}
+
+.timer-mode-btn.is-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.timer-mode-btn.is-active .timer-mode-btn__time {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.timer-mode-btn--demo {
+  border-style: dashed;
+}
+
+.timer-display-wrap {
+  text-align: center;
+  padding: 0.75rem 0;
+}
+
+.timer-mode-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.timer-display {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-progress {
+  width: 100%;
+  height: 10px;
+  background-color: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.5rem 0 var(--space-md);
+}
+
+.timer-progress__bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  border-radius: 999px;
+  transition: width 0.25s linear;
+}
+
+.timer-progress__bar.is-complete {
+  background: var(--color-success);
+}
+
+.timer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.timer-btn {
+  flex: 1 1 auto;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.timer-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.timer-btn--primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.timer-btn--primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.timer-btn--secondary {
+  background-color: var(--color-accent);
+  color: #1f2937;
+}
+
+.timer-btn--secondary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.timer-btn--ghost {
+  background-color: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.timer-btn--ghost:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.timer-mode-btn:focus-visible,
+.timer-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .hub-footer {

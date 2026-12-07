@@ -22,7 +22,44 @@
     <div class="hub-grid">
       <section class="hub-card" id="focus-timer-section" data-module="timer" aria-labelledby="timer-title">
         <h2 id="timer-title">Focus Timer</h2>
-        <p class="hub-card__placeholder">Módulo base de temporizador de enfoque (V1).</p>
+
+        <div class="timer-modes" role="group" aria-label="Modos del temporizador">
+          <button type="button" class="timer-mode-btn is-active" data-timer-mode="focus" aria-pressed="true">
+            Enfoque Profundo <span class="timer-mode-btn__time">25 min</span>
+          </button>
+          <button type="button" class="timer-mode-btn" data-timer-mode="short-break" aria-pressed="false">
+            Descanso Corto <span class="timer-mode-btn__time">5 min</span>
+          </button>
+          <button type="button" class="timer-mode-btn" data-timer-mode="long-break" aria-pressed="false">
+            Descanso Largo <span class="timer-mode-btn__time">15 min</span>
+          </button>
+          <button type="button" class="timer-mode-btn timer-mode-btn--demo" data-timer-mode="demo" aria-pressed="false">
+            Demo Rápida <span class="timer-mode-btn__time">10 seg</span>
+          </button>
+        </div>
+
+        <div class="timer-display-wrap">
+          <p class="timer-mode-label" id="timer-mode-label">Enfoque Profundo &middot; Listo</p>
+          <div class="timer-display" id="timer-display" aria-live="off">25:00</div>
+        </div>
+
+        <div
+          class="timer-progress"
+          id="timer-progress"
+          role="progressbar"
+          aria-label="Progreso de la sesión"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="timer-progress__bar" id="timer-progress-bar"></div>
+        </div>
+
+        <div class="timer-controls">
+          <button type="button" class="timer-btn timer-btn--primary" id="timer-start">Iniciar</button>
+          <button type="button" class="timer-btn timer-btn--secondary" id="timer-pause" disabled>Pausar</button>
+          <button type="button" class="timer-btn timer-btn--ghost" id="timer-reset">Reiniciar</button>
+        </div>
       </section>
 
       <section class="hub-card" id="study-tasks-section" data-module="tasks" aria-labelledby="tasks-title">
