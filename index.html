@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bolívar Study &amp; Focus Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="actions.js" defer></script>
+</head>
+<body>
+  <header class="hub-header">
+    <div class="hub-header__brand">
+      <h1>Bolívar Study &amp; Focus Hub</h1>
+      <p class="hub-header__subtitle">Espacio modular de estudio y concentración</p>
+    </div>
+    <div class="hub-header__status" id="hub-status" aria-live="polite">
+      Listo para iniciar
+    </div>
+  </header>
+
+  <main class="hub-main">
+    <div class="hub-grid">
+      <section class="hub-card" id="focus-timer-section" data-module="timer" aria-labelledby="timer-title">
+        <h2 id="timer-title">Focus Timer</h2>
+        <p class="hub-card__placeholder">Módulo base de temporizador de enfoque (V1).</p>
+      </section>
+
+      <section class="hub-card" id="study-tasks-section" data-module="tasks" aria-labelledby="tasks-title">
+        <h2 id="tasks-title">Study Tasks</h2>
+        <p class="hub-card__placeholder">Módulo base de lista de tareas de estudio (V1).</p>
+      </section>
+
+      <section class="hub-card" id="study-notes-section" data-module="notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">Quick Notes</h2>
+        <p class="hub-card__placeholder">Módulo base de notas y recursos rápidos (V1).</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="hub-footer">
+    <small>Bolívar Study &amp; Focus Hub &middot; Estructura Base V1</small>
+  </footer>
+</body>
+</html>
