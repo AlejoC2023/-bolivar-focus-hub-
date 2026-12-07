@@ -2,6 +2,10 @@
   'use strict';
 
   const TASKS_STORAGE_KEY = 'bolivar_focus_hub_tasks_v1';
+  const STATS_STORAGE_KEY = 'bolivar_focus_hub_stats_v1';
+  const THEME_STORAGE_KEY = 'bolivar_focus_hub_theme_v1';
+
+  const STUDY_SESSION_MODES = new Set(['focus', 'demo']);
 
   const SUBJECT_CONFIG = {
     Math: { label: 'Math', badgeClass: 'task-badge--math' },
@@ -165,6 +169,7 @@
 
           this.render();
           this.playCompletionAlert();
+          this.hub?.recordCompletedSession?.(this.state.mode, this.state.totalSeconds);
           this.hub?.setStatus(`¡${TIMER_MODES[this.state.mode].label} completado!`);
         },
 
@@ -446,6 +451,89 @@
           }
         }
       },
+      stats: {
+        state: {
+          date: '',
+          completedSessions: 0,
+          studySeconds: 0
+        },
+        ui: {},
+
+        init(container) {
+          if (!container) return;
+          this.cacheElements(container);
+          this.loadStats();
+          this.render();
+          container.dataset.initialized = 'true';
+        },
+
+        cacheElements(container) {
+          this.ui = {
+            sessions: container.querySelector('#stats-sessions'),
+            minutes: container.querySelector('#stats-minutes')
+          };
+        },
+
+        getTodayKey() {
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = String(now.getMonth() + 1).padStart(2, '0');
+          const day = String(now.getDate()).padStart(2, '0');
+          return `${year}-${month}-${day}`;
+        },
+
+        loadStats() {
+          const today = this.getTodayKey();
+          this.state = { date: today, completedSessions: 0, studySeconds: 0 };
+
+          try {
+            const raw = window.localStorage.getItem(STATS_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.date === today) {
+              this.state.completedSessions = Math.max(0, Number(parsed.completedSessions) || 0);
+              this.state.studySeconds = Math.max(0, Number(parsed.studySeconds) || 0);
+            }
+          } catch (err) {
+            // Ignorar si localStorage no está disponible
+          }
+        },
+
+        saveStats() {
+          try {
+            window.localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(this.state));
+          } catch (err) {
+            // Falla silenciosa si localStorage no está disponible
+          }
+        },
+
+        recordSession(modeKey, durationSeconds) {
+          if (!STUDY_SESSION_MODES.has(modeKey)) return;
+          const today = this.getTodayKey();
+          if (this.state.date !== today) {
+            this.state = { date: today, completedSessions: 0, studySeconds: 0 };
+          }
+          this.state.completedSessions += 1;
+          this.state.studySeconds += Math.max(0, Number(durationSeconds) || 0);
+          this.saveStats();
+          this.render();
+        },
+
+        formatMinutes(totalSeconds) {
+          if (totalSeconds <= 0) return '0';
+          if (totalSeconds % 60 === 0) return String(totalSeconds / 60);
+          return (totalSeconds / 60).toFixed(1);
+        },
+
+        render() {
+          if (this.ui.sessions) {
+            this.ui.sessions.textContent = String(this.state.completedSessions);
+          }
+          if (this.ui.minutes) {
+            this.ui.minutes.textContent = this.formatMinutes(this.state.studySeconds);
+          }
+        }
+      },
       notes: {
         init(container) {
           if (!container) return;
@@ -454,9 +542,61 @@
       }
     },
 
+    theme: 'light',
+
     cacheDOM() {
       this.elements.status = document.getElementById('hub-status');
+      this.elements.themeToggle = document.getElementById('theme-toggle');
       this.elements.moduleContainers = document.querySelectorAll('[data-module]');
+    },
+
+    initTheme() {
+      let savedTheme = 'light';
+      try {
+        const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (stored === 'dark' || stored === 'light') {
+          savedTheme = stored;
+        }
+      } catch (err) {
+        // Usar tema claro por defecto
+      }
+
+      this.applyTheme(savedTheme, false);
+
+      if (this.elements.themeToggle) {
+        this.elements.themeToggle.addEventListener('click', () => {
+          const nextTheme = this.theme === 'dark' ? 'light' : 'dark';
+          this.applyTheme(nextTheme, true);
+        });
+      }
+    },
+
+    applyTheme(themeName, persist = true) {
+      this.theme = themeName === 'dark' ? 'dark' : 'light';
+      if (document.documentElement) {
+        document.documentElement.setAttribute('data-theme', this.theme);
+      }
+
+      if (this.elements.themeToggle) {
+        const isDark = this.theme === 'dark';
+        this.elements.themeToggle.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+        this.elements.themeToggle.setAttribute('aria-pressed', String(isDark));
+      }
+
+      if (persist) {
+        try {
+          window.localStorage.setItem(THEME_STORAGE_KEY, this.theme);
+        } catch (err) {
+          // Falla silenciosa si localStorage no está disponible
+        }
+        this.setStatus(this.theme === 'dark' ? 'Modo Oscuro activado' : 'Modo Claro activado');
+      }
+    },
+
+    recordCompletedSession(modeKey, durationSeconds) {
+      if (this.modules.stats && typeof this.modules.stats.recordSession === 'function') {
+        this.modules.stats.recordSession(modeKey, durationSeconds);
+      }
     },
 
     initModules() {
@@ -477,8 +617,9 @@
 
     init() {
       this.cacheDOM();
+      this.initTheme();
       this.initModules();
-      this.setStatus('Hub inicializado (V1)');
+      this.setStatus('Hub inicializado');
     }
   };
 

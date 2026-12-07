@@ -13,12 +13,28 @@
       <h1>Bolívar Study &amp; Focus Hub</h1>
       <p class="hub-header__subtitle">Espacio modular de estudio y concentración</p>
     </div>
-    <div class="hub-header__status" id="hub-status" aria-live="polite">
-      Listo para iniciar
+    <div class="hub-header__actions">
+      <div class="hub-header__status" id="hub-status" aria-live="polite">
+        Listo para iniciar
+      </div>
+      <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-pressed="false">
+        Modo Oscuro
+      </button>
     </div>
   </header>
 
   <main class="hub-main">
+    <section class="hub-stats" id="study-stats-section" data-module="stats" aria-label="Estadísticas de estudio de hoy">
+      <div class="stat-card">
+        <span class="stat-card__label">Sesiones Completadas</span>
+        <strong class="stat-card__value" id="stats-sessions">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Minutos Totales Estudiados Hoy</span>
+        <strong class="stat-card__value" id="stats-minutes">0</strong>
+      </div>
+    </section>
+
     <div class="hub-grid">
       <section class="hub-card" id="focus-timer-section" data-module="timer" aria-labelledby="timer-title">
         <h2 id="timer-title">Focus Timer</h2>
